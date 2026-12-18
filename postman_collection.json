@@ -1,0 +1,1056 @@
+{
+  "info": {
+    "_postman_id": "a7f8c3d2-4e91-4b5a-9c12-699088980001",
+    "name": "PPDB SPS / PAUD Qurrota A'yun API",
+    "description": "Koleksi Postman resmi untuk REST API Sistem Informasi PPDB SPS / PAUD Qurrota A'yun (Yayasan Biru Madani — NPSN 69908898).\n\nCatatan: Collection variable `base_url` default adalah `http://localhost:3000/api/v1`. Jika menjalankan server lokal dengan `backend/.env` default (`PORT=5000`), sesuaikan `base_url` menjadi `http://localhost:5000/api/v1` atau ubah `PORT=3000` di `.env`.\n\nAlur cepat:\n1. Jalankan **Auth > Login Admin (demo123)** atau **Login Wali / Dewi (user123)** — script test otomatis menyimpan JWT ke variable `{{token}}`.\n2. Jalankan endpoint lain yang membutuhkan autentikasi Bearer Token `{{token}}`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "System & Health",
+      "description": "Pemeriksaan kesehatan server Express dan konektivitas pool MySQL.",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "Memeriksa status server API dan koneksi pool MySQL (`SELECT 1 AS ok`)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "description": "Registrasi wali, login admin/wali, reset kata sandi, dan manajemen profil akun.",
+      "item": [
+        {
+          "name": "Register Wali",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (pm.response.code === 201 && res && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "  pm.test('Token JWT registrasi berhasil disimpan ke {{token}}', function () {",
+                  "    pm.expect(pm.collectionVariables.get('token')).to.be.a('string').and.not.be.empty;",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bapak Rahmat Hidayat\",\n  \"phone\": \"081234567890\",\n  \"email\": \"rahmat@email.com\",\n  \"password\": \"user123\",\n  \"confirmPassword\": \"user123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Mendaftarkan akun Orang Tua / Wali baru (`user_role = 'user'`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Login Admin (demo123)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Login admin berhasil (200 OK)', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(res.success).to.eql(true);",
+                  "  pm.expect(res.data.token).to.be.a('string').and.not.be.empty;",
+                  "});",
+                  "if (res && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@qurrotayun.sch.id\",\n  \"password\": \"demo123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login menggunakan akun seed Admin dari `demoData.sql` (`u-admin`) dan otomatis menyimpan JWT ke `{{token}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Login Wali / Dewi (user123)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Login wali berhasil (200 OK)', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(res.success).to.eql(true);",
+                  "  pm.expect(res.data.token).to.be.a('string').and.not.be.empty;",
+                  "});",
+                  "if (res && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dewi.lestari@email.com\",\n  \"password\": \"user123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login menggunakan akun seed Wali dari `demoData.sql` (`u-dewi`) dan otomatis menyimpan JWT ke `{{token}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dewi.lestari@email.com\",\n  \"newPassword\": \"user123\",\n  \"confirmPassword\": \"user123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/forgot-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "forgot-password"]
+            },
+            "description": "Mengatur ulang kata sandi akun berdasarkan email terdaftar pada tabel `users`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profile (Me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Mengambil profil pengguna yang sedang login beserta daftar `applicantIds` miliknya."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dewi Lestari\",\n  \"phone\": \"081234567890\",\n  \"email\": \"dewi.lestari@email.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/profile",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "profile"]
+            },
+            "description": "Memperbarui profil wali (`name`, `phone`, `email`) dan menyinkronkan kontak pada data pendaftar miliknya."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Public Portal & Master Data",
+      "description": "Endpoint publik untuk profil lembaga, info beranda PPDB, master syarat dokumen, cek status pendaftaran, dan pengumuman hasil seleksi.",
+      "item": [
+        {
+          "name": "Get Public Portal (School Profile, PPDB Info, Required Docs)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/public/portal",
+              "host": ["{{base_url}}"],
+              "path": ["public", "portal"]
+            },
+            "description": "Mengambil data `school_profiles` (SPS QURROTA A'YUN, NPSN 69908898), `ppdb_announcements`, dan `required_document_types` (`akta`, `kk`, `foto`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Check Registration Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/public/status?q=QA-2027-001",
+              "host": ["{{base_url}}"],
+              "path": ["public", "status"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "QA-2027-001",
+                  "description": "Nomor registrasi (QA-2027-NNN) atau potongan nama lengkap anak."
+                }
+              ]
+            },
+            "description": "Mencari status pendaftaran calon murid secara publik berdasarkan nomor registrasi atau nama siswa."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Selection Announcements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/public/announcements?q=",
+              "host": ["{{base_url}}"],
+              "path": ["public", "announcements"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "Opsional: nomor registrasi atau nama anak untuk pencarian spesifik hasil seleksi."
+                }
+              ]
+            },
+            "description": "Mengambil pengaturan pengumuman seleksi (`announcement_settings`), daftar siswa berstatus `Diterima` (bila `isPublished = true`), dan hasil pencarian opsional `q`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Wali / Applicants",
+      "description": "Endpoint untuk Orang Tua / Wali terautentikasi: daftar anak, kirim formulir pendaftaran, bukti pendaftaran, dan unggah ulang revisi berkas.",
+      "item": [
+        {
+          "name": "Get My Applicants",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/applicants/mine",
+              "host": ["{{base_url}}"],
+              "path": ["applicants", "mine"]
+            },
+            "description": "Mengambil seluruh data calon murid yang didaftarkan oleh akun wali (`user_role = 'user'`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Registration (JSON)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aisyah Putri Ramadhani\",\n  \"nik\": \"3271041205220001\",\n  \"nickname\": \"Aisyah\",\n  \"birthPlace\": \"Bogor\",\n  \"birthDate\": \"2022-05-12\",\n  \"gender\": \"Perempuan\",\n  \"childOrder\": 1,\n  \"totalSiblings\": 2,\n  \"height\": 102,\n  \"weight\": 15.5,\n  \"hobby\": \"Menggambar\",\n  \"medicalHistory\": \"Tidak ada\",\n  \"schoolYear\": \"2027/2028\",\n  \"phone\": \"081234567890\",\n  \"email\": \"dewi.lestari@email.com\",\n  \"address\": \"Perum Griya Cimanggu Indah Blok B-2, Kota Bogor\",\n  \"father\": {\n    \"name\": \"Budi Santoso\",\n    \"birthPlace\": \"Bogor, 12 Juni 1986\",\n    \"job\": \"Karyawan Swasta\",\n    \"education\": \"S1\",\n    \"phone\": \"081234567891\",\n    \"address\": \"Perum Griya Cimanggu Indah Blok B-2, Kota Bogor\"\n  },\n  \"mother\": {\n    \"name\": \"Dewi Lestari\",\n    \"birthPlace\": \"Bogor, 20 September 1989\",\n    \"job\": \"Ibu Rumah Tangga\",\n    \"education\": \"S1\",\n    \"phone\": \"081234567890\",\n    \"address\": \"Perum Griya Cimanggu Indah Blok B-2, Kota Bogor\"\n  },\n  \"files\": {\n    \"akta\": \"akta_aisyah.pdf\",\n    \"kk\": \"kk_keluarga.pdf\",\n    \"foto\": \"foto_aisyah.jpg\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/applicants",
+              "host": ["{{base_url}}"],
+              "path": ["applicants"]
+            },
+            "description": "Mengirim pendaftaran murid baru menggunakan payload JSON metadata (`user_role = 'user'`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Registration (Multipart Upload)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Aisyah Putri Ramadhani",
+                  "type": "text"
+                },
+                {
+                  "key": "nik",
+                  "value": "3271041205220001",
+                  "type": "text"
+                },
+                {
+                  "key": "nickname",
+                  "value": "Aisyah",
+                  "type": "text"
+                },
+                {
+                  "key": "birthPlace",
+                  "value": "Bogor",
+                  "type": "text"
+                },
+                {
+                  "key": "birthDate",
+                  "value": "2022-05-12",
+                  "type": "text"
+                },
+                {
+                  "key": "gender",
+                  "value": "Perempuan",
+                  "type": "text"
+                },
+                {
+                  "key": "childOrder",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "totalSiblings",
+                  "value": "2",
+                  "type": "text"
+                },
+                {
+                  "key": "height",
+                  "value": "102",
+                  "type": "text"
+                },
+                {
+                  "key": "weight",
+                  "value": "15.5",
+                  "type": "text"
+                },
+                {
+                  "key": "hobby",
+                  "value": "Menggambar",
+                  "type": "text"
+                },
+                {
+                  "key": "medicalHistory",
+                  "value": "Tidak ada",
+                  "type": "text"
+                },
+                {
+                  "key": "schoolYear",
+                  "value": "2027/2028",
+                  "type": "text"
+                },
+                {
+                  "key": "address",
+                  "value": "Perum Griya Cimanggu Indah Blok B-2, Kota Bogor",
+                  "type": "text"
+                },
+                {
+                  "key": "fatherName",
+                  "value": "Budi Santoso",
+                  "type": "text"
+                },
+                {
+                  "key": "fatherBirthPlace",
+                  "value": "Bogor, 12 Juni 1986",
+                  "type": "text"
+                },
+                {
+                  "key": "fatherJob",
+                  "value": "Karyawan Swasta",
+                  "type": "text"
+                },
+                {
+                  "key": "fatherEducation",
+                  "value": "S1",
+                  "type": "text"
+                },
+                {
+                  "key": "fatherPhone",
+                  "value": "081234567891",
+                  "type": "text"
+                },
+                {
+                  "key": "motherName",
+                  "value": "Dewi Lestari",
+                  "type": "text"
+                },
+                {
+                  "key": "motherBirthPlace",
+                  "value": "Bogor, 20 September 1989",
+                  "type": "text"
+                },
+                {
+                  "key": "motherJob",
+                  "value": "Ibu Rumah Tangga",
+                  "type": "text"
+                },
+                {
+                  "key": "motherEducation",
+                  "value": "S1",
+                  "type": "text"
+                },
+                {
+                  "key": "motherPhone",
+                  "value": "081234567890",
+                  "type": "text"
+                },
+                {
+                  "key": "akta",
+                  "type": "file",
+                  "src": [],
+                  "description": "Scan Akta Kelahiran (PDF/JPG/PNG, maks 2 MB)"
+                },
+                {
+                  "key": "kk",
+                  "type": "file",
+                  "src": [],
+                  "description": "Scan Kartu Keluarga (PDF/JPG/PNG, maks 2 MB)"
+                },
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pas Foto Anak 3x4 (PDF/JPG/PNG, maks 2 MB)"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/applicants",
+              "host": ["{{base_url}}"],
+              "path": ["applicants"]
+            },
+            "description": "Mengirim pendaftaran murid baru beserta unggahan berkas fisik (`akta`, `kk`, `foto` maks 2 MB per file)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Applicant Detail / Bukti Pendaftaran",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/applicants/:id",
+              "host": ["{{base_url}}"],
+              "path": ["applicants", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "QA-2027-001",
+                  "description": "Nomor registrasi calon peserta didik"
+                }
+              ]
+            },
+            "description": "Mengambil detail lengkap calon murid beserta data orang tua, berkas, dan `schoolProfile`. Dapat diakses oleh wali pemilik atau admin."
+          },
+          "response": []
+        },
+        {
+          "name": "Revise Applicant Documents",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "revisionNote",
+                  "value": "Sudah mengunggah ulang scan KK yang lebih jelas.",
+                  "type": "text"
+                },
+                {
+                  "key": "akta",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true,
+                  "description": "Opsional: unggah ulang Akta Kelahiran (PDF/JPG/PNG, maks 2 MB)"
+                },
+                {
+                  "key": "kk",
+                  "type": "file",
+                  "src": [],
+                  "description": "Opsional: unggah ulang Kartu Keluarga (PDF/JPG/PNG, maks 2 MB)"
+                },
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true,
+                  "description": "Opsional: unggah ulang Pas Foto (PDF/JPG/PNG, maks 2 MB)"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/applicants/:id/revision",
+              "host": ["{{base_url}}"],
+              "path": ["applicants", ":id", "revision"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "QA-2027-001",
+                  "description": "Nomor registrasi pendaftar yang berstatus Perlu perbaikan"
+                }
+              ]
+            },
+            "description": "Mengunggah ulang berkas perbaikan oleh wali ketika status adalah `Perlu perbaikan`. Status kembali ke `Menunggu verifikasi` dan tercatat di `verification_logs`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "description": "Ringkasan statistik dan keterisian kuota untuk Portal Admin PPDB.",
+      "item": [
+        {
+          "name": "Get Admin Dashboard Summary",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/dashboard",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "dashboard"]
+            },
+            "description": "Mengambil statistik pendaftar (`total`, `menunggu`, `diterima`, `perbaikan`, `ditolak`, `lakiLaki`, `perempuan`), keterisian kuota (`limit: 60`), status publikasi pengumuman, dan 5 pendaftar terbaru. Wajib token `admin`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin — Applicants & Verification",
+      "description": "Manajemen pendaftar, verifikasi berkas & status seleksi, serta riwayat audit trail (khusus `user_role = 'admin'`).",
+      "item": [
+        {
+          "name": "List Applicants (Search, Filter & Pagination)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/applicants?search=&status=Semua%20status&gender=Semua&page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "applicants"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Kata kunci pencarian (ID, nama anak, nama wali/ayah/ibu)"
+                },
+                {
+                  "key": "status",
+                  "value": "Semua status",
+                  "description": "Semua status | Menunggu verifikasi | Perlu perbaikan | Diterima | Ditolak"
+                },
+                {
+                  "key": "gender",
+                  "value": "Semua",
+                  "description": "Semua | Perempuan | Laki-laki"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Mengambil daftar seluruh pendaftar dengan pencarian, filter status/jenis kelamin, dan paginasi."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Applicant Detail (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/applicants/:id",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "applicants", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "QA-2027-001"
+                }
+              ]
+            },
+            "description": "Mengambil detail lengkap satu pendaftar beserta data ayah/ibu, dokumen (`docChecks`), dan riwayat `logs`."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Applicant Biodata & Parents",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aisyah Putri Ramadhani\",\n  \"nik\": \"3271041205220001\",\n  \"nickname\": \"Aisyah\",\n  \"birthPlace\": \"Bogor\",\n  \"birthDate\": \"2022-05-12\",\n  \"gender\": \"Perempuan\",\n  \"address\": \"Perum Griya Cimanggu Indah Blok B-2, Kota Bogor\",\n  \"father\": {\n    \"name\": \"Budi Santoso\",\n    \"phone\": \"081234567891\"\n  },\n  \"mother\": {\n    \"name\": \"Dewi Lestari\",\n    \"phone\": \"081234567890\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/applicants/:id",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "applicants", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "QA-2027-001"
+                }
+              ]
+            },
+            "description": "Memperbarui biodata anak dan data ayah/ibu dalam transaksi SQL atomik."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Applicant & Documents",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Diterima\",\n  \"verificationNote\": \"Seluruh dokumen lengkap dan valid.\",\n  \"docChecks\": {\n    \"akta\": true,\n    \"kk\": true,\n    \"foto\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/applicants/:id/verify",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "applicants", ":id", "verify"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "QA-2027-001"
+                }
+              ]
+            },
+            "description": "Memverifikasi checklist dokumen (`akta`, `kk`, `foto`), menetapkan status resmi (`Menunggu verifikasi` | `Perlu perbaikan` | `Diterima` | `Ditolak`), dan menulis entri ke `verification_logs`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Applicant Verification Logs",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/applicants/:id/logs",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "applicants", ":id", "logs"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "QA-2027-001"
+                }
+              ]
+            },
+            "description": "Mengambil histori perubahan status dan catatan verifikasi dari tabel `verification_logs`."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Applicant",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/applicants/:id",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "applicants", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "QA-2027-001"
+                }
+              ]
+            },
+            "description": "Menghapus data pendaftar beserta relasi orang tua, dokumen, berkas fisik di `uploads/`, dan log verifikasi."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Master Data Settings & Reports",
+      "description": "Pengaturan informasi beranda PPDB, jadwal/publikasi pengumuman seleksi, laporan rekapitulasi, dan ekspor CSV (khusus `user_role = 'admin'`).",
+      "item": [
+        {
+          "name": "Update PPDB Homepage Info",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Penerimaan Murid Baru SPS Qurrota A'yun 2027/2028\",\n  \"period\": \"1 Oktober 2026 – 31 Januari 2027\",\n  \"quota\": \"60 peserta didik\",\n  \"quotaLimit\": 60,\n  \"description\": \"Mari tumbuh, belajar, dan bermain bersama SPS Qurrota A'yun dalam lingkungan yang ceria, islami, aman, dan menyenangkan.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/ppdb-info",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "ppdb-info"]
+            },
+            "description": "Memperbarui konten informasi beranda PPDB (`ppdb_announcements` id = 1)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Announcement & Re-Registration Settings",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Pengumuman Hasil Seleksi Murid Baru TA 2027/2028\",\n  \"announcementDate\": \"15 Januari 2027\",\n  \"reRegistrationPeriod\": \"1 - 10 Februari 2027\",\n  \"reRegistrationPlace\": \"Sekretariat SPS Qurrota A'yun, Perum Griya Cimanggu Indah C-14, RT.004/003, Kedung Badak, Tanah Sareal, Kota Bogor (Pukul 08.00 - 12.00 WIB)\",\n  \"contactPerson\": \"Ustadzah / Panitia PPDB (0812-3456-7890)\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/announcement-settings",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "announcement-settings"]
+            },
+            "description": "Memperbarui jadwal daftar ulang, lokasi, dan narahubung pada `announcement_settings` (id = 1)."
+          },
+          "response": []
+        },
+        {
+          "name": "Toggle Announcement Publish Status",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isPublished\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/announcement-settings/publish",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "announcement-settings", "publish"]
+            },
+            "description": "Mengatur atau men-toggle status publikasi pengumuman seleksi (`isPublished`: `true` / `false`; kirim `{}` untuk toggle otomatis)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Admin Reports",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/reports?status=Semua",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "reports"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Semua",
+                  "description": "Semua | Diterima | Menunggu | Perlu Perbaikan | Ditolak"
+                }
+              ]
+            },
+            "description": "Mengambil ringkasan statistik dan tabel pendaftar terfilter status untuk modul Laporan PPDB."
+          },
+          "response": []
+        },
+        {
+          "name": "Export Admin Reports CSV",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/reports/export-csv?status=Semua",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "reports", "export-csv"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Semua",
+                  "description": "Semua | Diterima | Menunggu | Perlu Perbaikan | Ditolak"
+                }
+              ]
+            },
+            "description": "Mengunduh laporan pendaftar dalam format CSV UTF-8 BOM (`\\uFEFF`) 22 kolom siap buka di Microsoft Excel."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
